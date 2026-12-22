@@ -1,0 +1,18 @@
+# Compiled Java / Maven output
+backend/target/
+*.jar
+*.class
+
+# Secrets & local database credentials
+backend/src/main/resources/application.properties
+
+# Node / React build output
+frontend/node_modules/
+frontend/dist/
+frontend/.env
+
+# IDE & OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
