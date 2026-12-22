@@ -647,25 +647,29 @@ tr:last-child td {
 
 .delete-icon-btn {
   position: absolute;
-  top: 12px;
-  right: 12px;
-  width: 24px;
-  height: 24px;
-  border-radius: 6px;
+  top: 14px;
+  right: 14px;
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
   border: 1px solid transparent;
-  background: transparent;
-  color: #78716c;
-  font-size: 1.1rem;
-  line-height: 1;
+  background-color: transparent;
+  color: #a8a29e;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: background-color 0.15s ease, color 0.15s ease;
+  opacity: 0.7;
+  transition: opacity 0.15s ease, background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.budget-card:hover .delete-icon-btn {
+  opacity: 1;
 }
 
 .delete-icon-btn:hover {
   background-color: #fee2e2;
+  border-color: #fecaca;
   color: #dc2626;
 }
 
@@ -713,4 +717,94 @@ tr:last-child td {
 .text-danger {
   color: #dc2626;
   font-weight: 600;
+}
+/* =========================================
+   Expense Table Icon Buttons & Row Polish
+   ========================================= */
+.expense-table tbody tr {
+  transition: background-color 0.15s ease;
+}
+
+.expense-table tbody tr:hover {
+  background-color: #f7f4ec;
+}
+
+.category-badge {
+  display: inline-block;
+  background-color: #f3efe6;
+  border: 1px solid #d6cfc2;
+  color: #292524;
+  font-size: 0.82rem;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+.amount-cell {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: #1c1917;
+}
+
+.action-buttons {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.table-icon-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 7px;
+  border: 1px solid transparent;
+  background-color: transparent;
+  color: #78716c;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.table-icon-btn.edit-btn:hover {
+  background-color: rgba(47, 111, 94, 0.12);
+  border-color: rgba(47, 111, 94, 0.3);
+  color: #2f6f5e;
+}
+
+.table-icon-btn.delete-btn:hover {
+  background-color: #fee2e2;
+  border-color: #fecaca;
+  color: #dc2626;
+}
+.description-cell {
+  text-transform: capitalize;
+  color: #292524;
+}
+/* =========================================
+   Harmonize Category Pill & Description Text
+   ========================================= */
+.expense-table td {
+  font-size: 0.9rem;
+  vertical-align: middle;
+}
+
+.description-cell {
+  text-transform: capitalize;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: #1c1917;
+}
+
+.category-badge {
+  display: inline-flex;
+  align-items: center;
+  background-color: #f3efe6;
+  border: 1px solid #dfd8ca;
+  color: #44403c;
+  font-size: 0.84rem;
+  font-weight: 500;
+  line-height: 1.2;
+  padding: 4px 11px;
+  border-radius: 999px;
 }

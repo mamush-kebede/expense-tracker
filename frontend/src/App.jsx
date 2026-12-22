@@ -172,7 +172,13 @@ function App() {
     }
   };
 
-  const handleDeleteCategory = async (id) => {
+ const handleDeleteCategory = async (id) => {
+    const categoryName = getCategoryName(id);
+    const confirmed = window.confirm(
+      `Are you sure you want to delete the "${categoryName}" category? This action cannot be undone.`
+    );
+    if (!confirmed) return;
+
     const response = await fetch(`http://localhost:8080/api/categories/${id}`, {
       method: 'DELETE'
     });
