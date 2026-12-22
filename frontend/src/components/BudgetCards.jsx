@@ -1,3 +1,19 @@
+function formatMonthLabel(monthStr) {
+  if (!monthStr || !monthStr.includes('-')) return monthStr;
+  const [year, month] = monthStr.split('-');
+  const date = new Date(Number(year), Number(month) - 1, 1);
+  return date.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+}
+
+function formatCategoryName(name) {
+  if (!name) return '';
+  return name
+    .replace(/\band\b/gi, '&')
+    .split(' ')
+    .map((word) => (word === '&' ? '&' : word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()))
+    .join(' ');
+}
+
 function BudgetCards({
   selectedMonth,
   categoryStats,
@@ -8,9 +24,11 @@ function BudgetCards({
   setNewCategoryBudget,
   onAddCategory
 }) {
+  const formattedMonth = formatMonthLabel(selectedMonth);
+
   return (
     <section className="section">
-      <h2>Monthly Budgets ({selectedMonth})</h2>
+      <h2>Monthly Budgets — {formattedMonth}</h2>
       <div className="budget-grid">
         {categoryStats.map((cat) => {
           const percent = cat.Budget > 0 ? Math.min((cat.Spent / cat.Budget) * 100, 100) : 0;
@@ -27,7 +45,7 @@ function BudgetCards({
               >
                 ×
               </button>
-              <div className="budget-title">{cat.name}</div>
+              <div className="budget-title">{formatCategoryName(cat.name)}</div>
               <p className="budget-amounts">
                 Spent: <strong>${cat.Spent.toFixed(2)}</strong> / ${cat.Budget.toFixed(2)}
               </p>
@@ -49,7 +67,7 @@ function BudgetCards({
         })}
       </div>
 
-      <h3>Create New Budget Category</h3>
+      <h3 className="subsection-title-left">Create New Budget Category</h3>
       <form onSubmit={onAddCategory} className="inline-form">
         <input
           type="text"

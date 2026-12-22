@@ -131,6 +131,18 @@ function App() {
 
   const totalMonthlySpent = filteredExpenses.reduce((sum, exp) => sum + exp.amount, 0);
   const totalMonthlyBudget = categories.reduce((sum, cat) => sum + cat.monthlyBudget, 0);
+  const remainingBudget = totalMonthlyBudget - totalMonthlySpent;
+  const budgetUsedPercent =
+    totalMonthlyBudget > 0 ? ((totalMonthlySpent / totalMonthlyBudget) * 100).toFixed(1) : '0.0';
+
+  const formattedHeaderMonth = (() => {
+    if (!selectedMonth || !selectedMonth.includes('-')) return selectedMonth;
+    const [year, month] = selectedMonth.split('-');
+    return new Date(Number(year), Number(month) - 1, 1).toLocaleDateString('en-US', {
+      month: 'long',
+      year: 'numeric'
+    });
+  })();
 
   const handleAddCategory = async (e) => {
     e.preventDefault();
@@ -228,32 +240,65 @@ function App() {
 
   return (
     <div className="app-container">
-      <div className="top-bar">
-        <span>
-          Signed in as <strong>{currentUser.username}</strong> ({currentUser.email})
-        </span>
-        <button onClick={handleLogout} className="btn-small">
-          Log Out
-        </button>
-      </div>
-
-      <header className="dashboard-header">
-        <div>
+      <header className="unified-navbar">
+        <div className="navbar-brand">
           <h1>Personal Expense & Budget Tracker</h1>
-          <p className="subtitle">
-            Total Spent in {selectedMonth}: <strong>${totalMonthlySpent.toFixed(2)}</strong> / ${totalMonthlyBudget.toFixed(2)}
-          </p>
+          <span className="navbar-subtitle">Financial overview for {formattedHeaderMonth}</span>
         </div>
 
-        <label className="month-picker">
-          Filter Month:
-          <input
-            type="month"
-            value={selectedMonth}
-            onChange={(e) => setSelectedMonth(e.target.value)}
-          />
-        </label>
+        <div className="navbar-controls">
+          <label className="month-picker-compact">
+            <span>Month</span>
+            <input
+              type="month"
+              value={selectedMonth}
+              onChange={(e) => setSelectedMonth(e.target.value)}
+            />
+          </label>
+
+          <div className="user-pill">
+            <span className="user-avatar">
+              {currentUser.username ? currentUser.username.charAt(0).toUpperCase() : 'U'}
+            </span>
+            <span className="user-name">{currentUser.username}</span>
+            <button onClick={handleLogout} className="btn-logout-inline">
+              Log Out
+            </button>
+          </div>
+        </div>
       </header>
+
+      <section className="kpi-grid">
+        <div className="kpi-card">
+          <span className="kpi-label">Total Monthly Budget</span>
+          <span className="kpi-value">
+            ${totalMonthlyBudget.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+          </span>
+          <span className="kpi-meta">{categories.length} active categories</span>
+        </div>
+
+        <div className="kpi-card">
+          <span className="kpi-label">Total Spent</span>
+          <span className="kpi-value">
+            ${totalMonthlySpent.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+          </span>
+          <span className="kpi-meta">{budgetUsedPercent}% of monthly budget</span>
+        </div>
+
+        <div className="kpi-card">
+          <span className="kpi-label">Remaining Balance</span>
+          <span className={`kpi-value ${remainingBudget < 0 ? 'text-danger' : 'text-sage'}`}>
+            {remainingBudget < 0 ? '-' : ''}$
+            {Math.abs(remainingBudget).toLocaleString(undefined, {
+              minimumFractionDigits: 2,
+              maximumFractionDigits: 2
+            })}
+          </span>
+          <span className="kpi-meta">
+            {remainingBudget < 0 ? 'Over monthly budget' : 'Available to spend'}
+          </span>
+        </div>
+      </section>
 
       <SpendingCharts
         selectedMonth={selectedMonth}
@@ -262,6 +307,7 @@ function App() {
       />
 
       <BudgetCards
+      
         selectedMonth={selectedMonth}
         categoryStats={categoryStats}
         onDeleteCategory={handleDeleteCategory}
@@ -278,8 +324,12 @@ function App() {
           <select value={categoryId} onChange={(e) => setCategoryId(e.target.value)} required>
             <option value="" disabled>Select Category</option>
             {categories.map((cat) => (
-              <option key={cat.categoryId} value={cat.categoryId}>
-                {cat.name}
+             <option key={cat.categoryId} value={cat.categoryId}>
+                {cat.name
+                  .replace(/\band\b/gi, '&')
+                  .split(' ')
+                  .map((word) => (word === '&' ? '&' : word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()))
+                  .join(' ')}
               </option>
             ))}
           </select>
@@ -321,7 +371,7 @@ function App() {
         categories={categories}
         searchQuery={searchQuery}
         setSearchQuery={setSearchQuery}
-          filterCategoryId={filterCategoryId}
+        filterCategoryId={filterCategoryId}
         setFilterCategoryId={setFilterCategoryId}
         onExportCSV={handleExportCSV}
         getCategoryName={getCategoryName}

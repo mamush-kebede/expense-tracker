@@ -1,3 +1,19 @@
+function formatMonthLabel(monthStr) {
+  if (!monthStr || !monthStr.includes('-')) return monthStr;
+  const [year, month] = monthStr.split('-');
+  const date = new Date(Number(year), Number(month) - 1, 1);
+  return date.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+}
+
+function formatCategoryName(name) {
+  if (!name) return '';
+  return name
+    .replace(/\band\b/gi, '&')
+    .split(' ')
+    .map((word) => (word === '&' ? '&' : word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()))
+    .join(' ');
+}
+
 function ExpenseTable({
   selectedMonth,
   displayedExpenses,
@@ -11,11 +27,13 @@ function ExpenseTable({
   onEditClick,
   onDeleteClick
 }) {
+  const formattedMonth = formatMonthLabel(selectedMonth);
+
   return (
     <section className="section">
       <div className="table-header">
         <h2>
-          Expenses for {selectedMonth} ({displayedExpenses.length})
+          Expenses for {formattedMonth} ({displayedExpenses.length})
         </h2>
 
         <div className="table-controls">
@@ -33,7 +51,7 @@ function ExpenseTable({
             <option value="ALL">All Categories</option>
             {categories.map((cat) => (
               <option key={cat.categoryId} value={cat.categoryId}>
-                {cat.name}
+                {formatCategoryName(cat.name)}
               </option>
             ))}
           </select>
@@ -68,10 +86,17 @@ function ExpenseTable({
                 <tr key={exp.expenseId}>
                   <td>{exp.expenseDate}</td>
                   <td>
-                    <span className="category-badge">{getCategoryName(exp.categoryId)}</span>
+                    <span className="category-badge">
+                      {formatCategoryName(getCategoryName(exp.categoryId))}
+                    </span>
                   </td>
                   <td>{exp.description}</td>
-                  <td className="amount-cell">${exp.amount.toFixed(2)}</td>
+                  <td className="amount-cell">
+                    ${Number(exp.amount).toLocaleString(undefined, {
+                      minimumFractionDigits: 2,
+                      maximumFractionDigits: 2
+                    })}
+                  </td>
                   <td className="action-buttons">
                     <button onClick={() => onEditClick(exp)} className="btn-small">
                       Edit
