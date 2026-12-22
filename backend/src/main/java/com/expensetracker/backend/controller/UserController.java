@@ -10,7 +10,9 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.Map;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/users")
@@ -63,6 +65,48 @@ public class UserController {
             return ResponseEntity.ok(existing);
         }
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Invalid email or password");
+    }
+
+    // POST /api/users/forgot-password
+    @PostMapping("/forgot-password")
+    public ResponseEntity<?> forgotPassword(@RequestBody Map<String, String> request) {
+        String email = request.get("email");
+        if (email == null || email.isBlank()) {
+            return ResponseEntity.badRequest().body("Email is required");
+        }
+
+        User existing = userDAO.findByEmail(email.trim());
+        if (existing == null) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("No account found with that email");
+        }
+
+        String resetToken = UUID.randomUUID().toString().substring(0, 8).toUpperCase();
+        userDAO.saveResetToken(email.trim(), resetToken, LocalDateTime.now().plusMinutes(15));
+
+        return ResponseEntity.ok(Map.of(
+            "message", "Reset code generated! Valid for 15 minutes.",
+            "resetToken", resetToken
+        ));
+    }
+
+    // POST /api/users/reset-password
+    @PostMapping("/reset-password")
+    public ResponseEntity<?> resetPassword(@RequestBody Map<String, String> request) {
+        String token = request.get("token");
+        String newPassword = request.get("newPassword");
+
+        if (token == null || newPassword == null || newPassword.length() < 4) {
+            return ResponseEntity.badRequest().body("Valid reset code and password (min 4 chars) are required");
+        }
+
+        String hashedPassword = passwordEncoder.encode(newPassword);
+        boolean updated = userDAO.resetPasswordWithToken(token.trim(), hashedPassword);
+
+        if (!updated) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Invalid or expired reset code");
+        }
+
+        return ResponseEntity.ok("Password updated successfully! You can now sign in.");
     }
 
     private void createDefaultCategory(int userId, String name, BigDecimal budget) {
