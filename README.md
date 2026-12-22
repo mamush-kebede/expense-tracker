@@ -34,3 +34,4 @@ npm install
 npm run dev
 ```
 *(Open `http://localhost:5173` in your browser).*
+📖 **[Read Full SDLC & Architecture Documentation](SDLC_DOCUMENTATION.md)**
