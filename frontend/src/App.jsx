@@ -23,6 +23,8 @@ function App() {
   const [amount, setAmount] = useState('');
   const [description, setDescription] = useState('');
   const [expenseDate, setExpenseDate] = useState(() => new Date().toISOString().split('T')[0]);
+  const [aiPrompt, setAiPrompt] = useState('');
+  const [aiLoading, setAiLoading] = useState(false);
 
   const [newCategoryName, setNewCategoryName] = useState('');
   const [newCategoryBudget, setNewCategoryBudget] = useState('');
@@ -172,7 +174,7 @@ function App() {
     }
   };
 
- const handleDeleteCategory = async (id) => {
+  const handleDeleteCategory = async (id) => {
     const categoryName = getCategoryName(id);
     const confirmed = window.confirm(
       `Are you sure you want to delete the "${categoryName}" category? This action cannot be undone.`
@@ -189,6 +191,48 @@ function App() {
     }
   };
 
+  const handleAiQuickAdd = async (e) => {
+  e.preventDefault();
+  if (!aiPrompt.trim()) return;
+
+  setAiLoading(true);
+  try {
+    const response = await fetch('http://localhost:8080/api/ai/parse-expense', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        text: aiPrompt,
+        categories: categories.map((c) => c.name),
+      }),
+    });
+
+    if (!response.ok) {
+      const errorDetails = await response.text();
+      console.error('Backend AI error:', response.status, errorDetails);
+      throw new Error(errorDetails || 'Failed to parse expense');
+    }
+
+    const data = await response.json();
+
+    setDescription(data.description || '');
+    setAmount(data.amount || '');
+    setExpenseDate(data.date || new Date().toISOString().split('T')[0]);
+
+    const matchedCat = categories.find(
+      (cat) => cat.name.toLowerCase() === (data.categoryName || '').toLowerCase()
+    );
+    if (matchedCat) {
+      setCategoryId(matchedCat.categoryId);
+    }
+
+    setAiPrompt('');
+  } catch (err) {
+    console.error('AI Quick-Add failed:', err);
+    alert('Could not auto-fill from that text. Please fill the form manually.');
+  } finally {
+    setAiLoading(false);
+  }
+};
   const handleSubmitExpense = async (e) => {
     e.preventDefault();
     const expensePayload = {
@@ -243,8 +287,7 @@ function App() {
     setExpenseDate(new Date().toISOString().split('T')[0]);
     if (categories.length > 0) setCategoryId(categories[0].categoryId);
   };
-
-  return (
+   return (
     <div className="app-container">
       <header className="unified-navbar">
         <div className="navbar-brand">
@@ -313,7 +356,6 @@ function App() {
       />
 
       <BudgetCards
-      
         selectedMonth={selectedMonth}
         categoryStats={categoryStats}
         onDeleteCategory={handleDeleteCategory}
@@ -326,11 +368,55 @@ function App() {
 
       <section className="section">
         <h2>{editingId ? 'Edit Expense' : 'Add New Expense'}</h2>
+
+        <form
+          onSubmit={handleAiQuickAdd}
+          style={{
+            display: 'flex',
+            gap: '10px',
+            marginBottom: '14px',
+            padding: '12px',
+            backgroundColor: '#fcfaf5',
+            border: '1px solid #d8d2c5',
+            borderRadius: '8px'
+          }}
+        >
+          <input
+            type="text"
+            value={aiPrompt}
+            onChange={(e) => setAiPrompt(e.target.value)}
+            placeholder='AI Quick-Add: e.g. "Spent $18.50 at Chipotle yesterday"'
+            disabled={aiLoading}
+            style={{
+              flex: 1,
+              padding: '10px 12px',
+              borderRadius: '6px',
+              border: '1px solid #cfc8b8',
+              backgroundColor: '#ffffff'
+            }}
+          />
+          <button
+            type="submit"
+            disabled={aiLoading || !aiPrompt.trim()}
+            style={{
+              padding: '10px 18px',
+              backgroundColor: '#2f6f5e',
+              color: '#ffffff',
+              border: 'none',
+              borderRadius: '6px',
+              cursor: 'pointer',
+              fontWeight: '600'
+            }}
+          >
+            {aiLoading ? 'Thinking...' : 'Magic Fill'}
+          </button>
+        </form>
+
         <form onSubmit={handleSubmitExpense} className="inline-form">
           <select value={categoryId} onChange={(e) => setCategoryId(e.target.value)} required>
             <option value="" disabled>Select Category</option>
             {categories.map((cat) => (
-             <option key={cat.categoryId} value={cat.categoryId}>
+              <option key={cat.categoryId} value={cat.categoryId}>
                 {cat.name
                   .replace(/\band\b/gi, '&')
                   .split(' ')
