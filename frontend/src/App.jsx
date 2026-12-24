@@ -188,28 +188,37 @@ function App() {
     return matchesCategory && matchesSearch;
   });
 
-  const handleExportCSV = () => {
+const handleExportCSV = () => {
     if (displayedExpenses.length === 0) return;
+
+    const formatExcelDate = (dateStr) => {
+      if (!dateStr) return '';
+      const [year, month, day] = dateStr.split('-');
+      // Wrapping in ="..." prevents Excel from auto-converting into a wide date that turns into ####
+      return `="${month}/${day}/${year}"`;
+    };
 
     const headers = ['Date', 'Category', 'Description', 'Amount'];
     const rows = displayedExpenses.map((exp) => [
-      exp.expenseDate,
+      formatExcelDate(exp.expenseDate),
       `"${getCategoryName(exp.categoryId).replace(/"/g, '""')}"`,
       `"${exp.description.replace(/"/g, '""')}"`,
       exp.amount.toFixed(2)
     ]);
 
-    const csvContent =
-      'data:text/csv;charset=utf-8,' +
-      [headers.join(','), ...rows.map((r) => r.join(','))].join('\n');
+    const csvString = [headers.join(','), ...rows.map((r) => r.join(','))].join('\n');
 
-    const encodedUri = encodeURI(csvContent);
+    // Using Blob with UTF-8 BOM ensures Excel opens special characters and formatted cells cleanly
+    const blob = new Blob(['\uFEFF' + csvString], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+
     const link = document.createElement('a');
-    link.setAttribute('href', encodedUri);
+    link.href = url;
     link.setAttribute('download', `expenses_${selectedMonth}.csv`);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
+    URL.revokeObjectURL(url);
   };
 
   const categoryStats = categories.map((cat) => {

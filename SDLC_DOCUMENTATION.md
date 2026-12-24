@@ -88,6 +88,7 @@ This project was executed following an **Iterative Incremental SDLC Model**, all
 - **Database Layer:** Authored `schema.sql` and `data.sql` for automated schema initialization.
 - **Backend & AI Layer:** Implemented Java POJO models, `JdbcTemplate` DAO classes, `BCrypt` password hashing, and Spring `@RestController` endpoints (`UserController`, `CategoryController`, `ExpenseController`, and `AiController` featuring `callGeminiWithFallback()` and structured JSON schema prompting).
 - **Frontend Layer:** Built modular React components (`Auth.jsx`, `SpendingCharts.jsx`, `BudgetCards.jsx`, `ExpenseTable.jsx`) with a public SaaS landing page, modal authentication (`sessionStorage`), AI Smart Fill auto-fill, AI Monthly Budget Coach card, CSV export, and a Modern Slate Navy & Sapphire stylesheet (`index.css` and `App.css`).
+
 ### Phase 4: Testing & Verification
 - **API Unit & Integration Testing:** Verified all `GET`, `POST`, `PUT`, and `DELETE` endpoints including `/api/ai/parse-expense` and `/api/ai/budget-coach`, confirming HTTP status codes (`200`, `201`, `400`, `401`, `404`, `409`, `500`, `503`), multi-model Gemini fallback behavior, JSON parsing, and database persistence in pgAdmin 4.
 - **End-to-End UI Testing:** Tested landing page modal transitions (`Log In` vs. `Get Started`), `sessionStorage` auto-logout on browser close, AI natural-language form auto-filling, AI Monthly Budget Coach status highlights, over-budget alert thresholds, month/year switching, search filtering, and `.csv` file exports.
@@ -322,9 +323,9 @@ sequenceDiagram
         ECtrl-->>React: 200 OK Expenses JSON
     end
 
-
-React->>React: Recalculate monthly spent, progress bars & Recharts data
-React-->>User: Render updated budget cards, charts & expense table
+    React->>React: Recalculate monthly spent, progress bars & Recharts data
+    React-->>User: Render updated budget cards, charts & expense table
+```
 
 #### Sequence 3: AI Smart Fill & AI Monthly Budget Coach (with Multi-Model Failover)
 
@@ -362,7 +363,11 @@ sequenceDiagram
         ACtrl-->>React: 200 OK Coaching Insights JSON
         React-->>User: Render status-colored card with headline & 3 saving tips
     end
-    ## 9. Conclusion, Limitations & Future Scope
+```
+
+---
+
+## 9. Conclusion, Limitations & Future Scope
 
 ### 9.1 Conclusion
 The **Personal Expense & Budget Tracker** successfully achieves all general and specific objectives defined during the planning phase of the Software Development Life Cycle. By combining a normalized **PostgreSQL** relational database, a modular **Java Spring Boot** REST API (`Model-DAO-Controller` architecture with `JdbcTemplate` and `RestClient`), resilient **Google Gemini API** integration with multi-model failover, and an interactive **React** frontend, the system provides a reliable, AI-assisted multi-user platform for managing monthly personal finances.
