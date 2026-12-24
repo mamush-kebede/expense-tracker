@@ -322,7 +322,7 @@ sequenceDiagram
         ECtrl-->>React: 200 OK Expenses JSON
     end
 
-Use code with caution.
+
 React->>React: Recalculate monthly spent, progress bars & Recharts data
 React-->>User: Render updated budget cards, charts & expense table
 
