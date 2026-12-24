@@ -7,9 +7,11 @@ import './App.css';
 
 function App() {
   const [currentUser, setCurrentUser] = useState(() => {
-    const saved = localStorage.getItem('expenseTrackerUser');
+    const saved = sessionStorage.getItem('expenseTrackerUser');
     return saved ? JSON.parse(saved) : null;
   });
+
+  const [authModalMode, setAuthModalMode] = useState(null);
 
   const [categories, setCategories] = useState([]);
   const [expenses, setExpenses] = useState([]);
@@ -26,20 +28,25 @@ function App() {
   const [aiPrompt, setAiPrompt] = useState('');
   const [aiLoading, setAiLoading] = useState(false);
 
+  const [coachData, setCoachData] = useState(null);
+  const [coachLoading, setCoachLoading] = useState(false);
+  const [coachError, setCoachError] = useState('');
+
   const [newCategoryName, setNewCategoryName] = useState('');
   const [newCategoryBudget, setNewCategoryBudget] = useState('');
 
   const handleLoginSuccess = (user) => {
-    localStorage.setItem('expenseTrackerUser', JSON.stringify(user));
+    sessionStorage.setItem('expenseTrackerUser', JSON.stringify(user));
     setCurrentUser(user);
   };
 
   const handleLogout = () => {
-    localStorage.removeItem('expenseTrackerUser');
+    sessionStorage.removeItem('expenseTrackerUser');
     setCurrentUser(null);
     setCategories([]);
     setExpenses([]);
     setCategoryId('');
+    setCoachData(null);
   };
 
   const fetchData = async () => {
@@ -66,8 +73,101 @@ function App() {
     fetchData();
   }, [currentUser]);
 
+  useEffect(() => {
+    setCoachData(null);
+    setCoachError('');
+  }, [selectedMonth]);
+
   if (!currentUser) {
-    return <Auth onLoginSuccess={handleLoginSuccess} />;
+    return (
+      <div className="landing-page">
+        <nav className="landing-navbar">
+          <div className="landing-brand">
+           
+            <span className="brand-title"><h1>Personal Expense & Budget Tracker</h1></span>
+          </div>
+          <div className="landing-nav-actions">
+            <button
+              type="button"
+              className="btn-secondary"
+              onClick={() => setAuthModalMode('login')}
+            >
+              Log In
+            </button>
+            <button
+              type="button"
+              className="btn-primary"
+              onClick={() => setAuthModalMode('register')}
+            >
+              Get Started
+            </button>
+          </div>
+        </nav>
+
+        <main className="landing-hero">
+          <span className="landing-pill">AI-Powered Personal Finance</span>
+          <h1>Take Full Control of Your Monthly Budget &amp; Spending</h1>
+          <p className="landing-description">
+            Track daily expenses in plain English with AI Quick-Add, visualize category limits in real time,
+            and get personalized saving tips from your built-in AI Monthly Budget Coach.
+          </p>
+
+        
+
+          <section className="landing-features">
+            <div className="landing-feature-card">
+              <h3>AI Quick-Add</h3>
+              <p>
+                Type natural sentences like <em>&ldquo;Spent $18.50 at Chipotle yesterday&rdquo;</em> and let Gemini auto-fill your expense details.
+              </p>
+            </div>
+
+            <div className="landing-feature-card">
+              <h3>AI Budget Coach</h3>
+              <p>
+                Analyze your monthly spending habits on demand with actionable insights tailored to your real category limits.
+              </p>
+            </div>
+
+            <div className="landing-feature-card">
+              <h3>Visual Analytics &amp; CSV</h3>
+              <p>
+                Monitor budget progress bars, interactive spending breakdowns, and export clean monthly CSV reports anytime.
+              </p>
+            </div>
+          </section>
+        </main>
+
+        {authModalMode && (
+          <div
+            className="auth-modal-backdrop"
+            onClick={(e) => {
+              if (e.target.classList.contains('auth-modal-backdrop')) {
+                setAuthModalMode(null);
+              }
+            }}
+          >
+            <div className="auth-modal-container">
+              <button
+                type="button"
+                className="auth-modal-close"
+                aria-label="Close login modal"
+                onClick={() => setAuthModalMode(null)}
+              >
+                &times;
+              </button>
+              <Auth
+                initialMode={authModalMode}
+                onLoginSuccess={(user) => {
+                  setAuthModalMode(null);
+                  handleLoginSuccess(user);
+                }}
+              />
+            </div>
+          </div>
+        )}
+      </div>
+    );
   }
 
   const getCategoryName = (id) => {
@@ -190,49 +290,90 @@ function App() {
       fetchData();
     }
   };
-
   const handleAiQuickAdd = async (e) => {
-  e.preventDefault();
-  if (!aiPrompt.trim()) return;
+    e.preventDefault();
+    if (!aiPrompt.trim()) return;
 
-  setAiLoading(true);
-  try {
-    const response = await fetch('http://localhost:8080/api/ai/parse-expense', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        text: aiPrompt,
-        categories: categories.map((c) => c.name),
-      }),
-    });
+    setAiLoading(true);
+    try {
+      const response = await fetch('http://localhost:8080/api/ai/parse-expense', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          text: aiPrompt,
+          categories: categories.map((c) => c.name),
+        }),
+      });
 
-    if (!response.ok) {
-      const errorDetails = await response.text();
-      console.error('Backend AI error:', response.status, errorDetails);
-      throw new Error(errorDetails || 'Failed to parse expense');
+      if (!response.ok) {
+        const errorDetails = await response.text();
+        console.error('Backend AI error:', response.status, errorDetails);
+        throw new Error(errorDetails || 'Failed to parse expense');
+      }
+
+      const data = await response.json();
+
+      setDescription(data.description || '');
+      setAmount(data.amount || '');
+      setExpenseDate(data.date || new Date().toISOString().split('T')[0]);
+
+      const matchedCat = categories.find(
+        (cat) => cat.name.toLowerCase() === (data.categoryName || '').toLowerCase()
+      );
+      if (matchedCat) {
+        setCategoryId(matchedCat.categoryId);
+      }
+
+      setAiPrompt('');
+    } catch (err) {
+      console.error('AI Quick-Add failed:', err);
+      alert('Could not auto-fill from that text. Please fill the form manually.');
+    } finally {
+      setAiLoading(false);
     }
+  };
 
-    const data = await response.json();
+  const handleGenerateCoachInsights = async () => {
+    setCoachLoading(true);
+    setCoachError('');
 
-    setDescription(data.description || '');
-    setAmount(data.amount || '');
-    setExpenseDate(data.date || new Date().toISOString().split('T')[0]);
+    try {
+      const response = await fetch('http://localhost:8080/api/ai/budget-coach', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          month: formattedHeaderMonth,
+          totalBudget: totalMonthlyBudget.toFixed(2),
+          totalSpent: totalMonthlySpent.toFixed(2),
+          budgets: categoryStats.map((c) => ({
+            category: c.name,
+            budget: c.Budget,
+            spent: c.Spent,
+            remaining: Number(c.remaining.toFixed(2))
+          })),
+          expenses: filteredExpenses.slice(0, 25).map((exp) => ({
+            description: exp.description,
+            amount: exp.amount,
+            category: getCategoryName(exp.categoryId),
+            date: exp.expenseDate
+          }))
+        })
+      });
 
-    const matchedCat = categories.find(
-      (cat) => cat.name.toLowerCase() === (data.categoryName || '').toLowerCase()
-    );
-    if (matchedCat) {
-      setCategoryId(matchedCat.categoryId);
+      if (!response.ok) {
+        const errData = await response.json().catch(() => ({}));
+        throw new Error(errData.error || 'Unable to generate insights right now.');
+      }
+
+      const data = await response.json();
+      setCoachData(data);
+    } catch (err) {
+      setCoachError(err.message || 'Could not reach AI Budget Coach.');
+    } finally {
+      setCoachLoading(false);
     }
+  };
 
-    setAiPrompt('');
-  } catch (err) {
-    console.error('AI Quick-Add failed:', err);
-    alert('Could not auto-fill from that text. Please fill the form manually.');
-  } finally {
-    setAiLoading(false);
-  }
-};
   const handleSubmitExpense = async (e) => {
     e.preventDefault();
     const expensePayload = {
@@ -287,11 +428,12 @@ function App() {
     setExpenseDate(new Date().toISOString().split('T')[0]);
     if (categories.length > 0) setCategoryId(categories[0].categoryId);
   };
-   return (
+
+  return (
     <div className="app-container">
       <header className="unified-navbar">
         <div className="navbar-brand">
-          <h1>Personal Expense & Budget Tracker</h1>
+          <h1>Personal Expense &amp; Budget Tracker</h1>
           <span className="navbar-subtitle">Financial overview for {formattedHeaderMonth}</span>
         </div>
 
@@ -349,6 +491,44 @@ function App() {
         </div>
       </section>
 
+      <section className="section">
+        <div className="card coach-card">
+          <div className="coach-header">
+            <div>
+              <h2 className="card-title-left">AI Monthly Budget Coach</h2>
+              <p className="coach-subtext">
+                Get personalized spending insights and saving tips for {formattedHeaderMonth}.
+              </p>
+            </div>
+            <button
+              type="button"
+              className="btn-primary"
+              onClick={handleGenerateCoachInsights}
+              disabled={coachLoading || categories.length === 0}
+            >
+              {coachLoading ? 'Analyzing...' : coachData ? 'Refresh Insights' : 'Analyze My Spending'}
+            </button>
+          </div>
+
+          {coachError && (
+            <div className="auth-error" style={{ marginTop: '14px', marginBottom: 0 }}>
+              {coachError}
+            </div>
+          )}
+
+          {coachData && (
+            <div className={`coach-results status-${coachData.status || 'on_track'}`}>
+              <p className="coach-headline">{coachData.headline}</p>
+              <ul className="coach-tips-list">
+                {coachData.insights?.map((tip, idx) => (
+                  <li key={idx}>{tip}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </div>
+      </section>
+
       <SpendingCharts
         selectedMonth={selectedMonth}
         pieData={pieData}
@@ -369,46 +549,20 @@ function App() {
       <section className="section">
         <h2>{editingId ? 'Edit Expense' : 'Add New Expense'}</h2>
 
-        <form
-          onSubmit={handleAiQuickAdd}
-          style={{
-            display: 'flex',
-            gap: '10px',
-            marginBottom: '14px',
-            padding: '12px',
-            backgroundColor: '#fcfaf5',
-            border: '1px solid #d8d2c5',
-            borderRadius: '8px'
-          }}
-        >
+        <form onSubmit={handleAiQuickAdd} className="inline-form ai-quick-form">
           <input
             type="text"
             value={aiPrompt}
             onChange={(e) => setAiPrompt(e.target.value)}
             placeholder='AI Quick-Add: e.g. "Spent $18.50 at Chipotle yesterday"'
             disabled={aiLoading}
-            style={{
-              flex: 1,
-              padding: '10px 12px',
-              borderRadius: '6px',
-              border: '1px solid #cfc8b8',
-              backgroundColor: '#ffffff'
-            }}
           />
           <button
             type="submit"
+            className="btn-primary form-action-btn"
             disabled={aiLoading || !aiPrompt.trim()}
-            style={{
-              padding: '10px 18px',
-              backgroundColor: '#2f6f5e',
-              color: '#ffffff',
-              border: 'none',
-              borderRadius: '6px',
-              cursor: 'pointer',
-              fontWeight: '600'
-            }}
           >
-            {aiLoading ? 'Thinking...' : 'Magic Fill'}
+            {aiLoading ? 'Parsing...' : 'Smart Fill'}
           </button>
         </form>
 
@@ -446,7 +600,7 @@ function App() {
             onChange={(e) => setExpenseDate(e.target.value)}
             required
           />
-          <button type="submit" className="btn-primary">
+          <button type="submit" className="btn-primary form-action-btn">
             {editingId ? 'Save Changes' : 'Add Expense'}
           </button>
           {editingId && (

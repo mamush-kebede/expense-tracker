@@ -12,7 +12,14 @@ import {
   Legend
 } from 'recharts';
 
-const CHART_COLORS = ['#2f6f5e', '#d97706', '#3b82f6', '#8b5cf6', '#db2777', '#0d9488', '#dc2626'];
+const CHART_COLORS = [
+  '#1e3a5f', // Deep Slate Navy
+  '#2b6cb0', // Cobalt Blue
+  '#0d9488', // Modern Teal
+  '#6366f1', // Soft Indigo
+  '#d97706', // Warm Amber
+  '#64748b'  // Cool Slate
+];
 
 const WARM_TOOLTIP_STYLE = {
   backgroundColor: '#fcfaf5',
@@ -170,8 +177,8 @@ function SpendingCharts({ selectedMonth, pieData, categoryStats }) {
                   iconType="circle"
                   wrapperStyle={{ paddingBottom: '12px', fontSize: '12px' }}
                 />
-                <Bar dataKey="Budget" fill="#c7bfb0" radius={[4, 4, 0, 0]} />
-                <Bar dataKey="Spent" fill="#2f6f5e" radius={[4, 4, 0, 0]} />
+               <Bar dataKey="Budget" fill="#cbd5e1" radius={[4, 4, 0, 0]} />
+<Bar dataKey="Spent" fill="#1e3a5f" radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           )}

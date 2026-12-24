@@ -1,7 +1,7 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 
-function Auth({ onLoginSuccess }) {
-  const [mode, setMode] = useState('login'); // 'login' | 'register' | 'forgot' | 'reset'
+function Auth({ onLoginSuccess, initialMode = 'login' }) {
+  const [mode, setMode] = useState(initialMode); // 'login' | 'register' | 'forgot' | 'reset'
   const [username, setUsername] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -9,6 +9,11 @@ function Auth({ onLoginSuccess }) {
   const [infoMessage, setInfoMessage] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+   useEffect(() => {
+    setMode(initialMode);
+    setError('');
+    setInfoMessage('');
+  }, [initialMode]);
 
   const switchMode = (newMode) => {
     setMode(newMode);
@@ -98,12 +103,11 @@ function Auth({ onLoginSuccess }) {
           <h1>Expense Tracker</h1>
           <p className="subtitle">
             {mode === 'register' && 'Create an account to manage your monthly budgets'}
-            {mode === 'login' && 'Sign in to view your personal dashboard'}
+            {mode === 'login' && 'Use your own email and password to sign in and view your personal dashboard'}
             {mode === 'forgot' && 'Enter your email to generate a password reset code'}
             {mode === 'reset' && 'Enter your reset code and choose a new password'}
           </p>
         </div>
-
         {error && <div className="auth-error">{error}</div>}
         {infoMessage && <div className="auth-success">{infoMessage}</div>}
 
@@ -126,7 +130,7 @@ function Auth({ onLoginSuccess }) {
               <span>Email Address</span>
               <input
                 type="email"
-                placeholder="you@example.com"
+                placeholder=""
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
@@ -139,7 +143,7 @@ function Auth({ onLoginSuccess }) {
               <span>Reset Code</span>
               <input
                 type="text"
-                placeholder="8-character reset code"
+                placeholder=""
                 value={resetToken}
                 onChange={(e) => setResetToken(e.target.value)}
                 required
@@ -163,7 +167,7 @@ function Auth({ onLoginSuccess }) {
               </div>
               <input
                 type="password"
-                placeholder="Min 4 characters"
+                placeholder=""
                 minLength={4}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}

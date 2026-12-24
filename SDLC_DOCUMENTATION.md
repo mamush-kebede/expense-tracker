@@ -6,27 +6,27 @@
 ## 1. Introduction & Background
 Managing personal finances effectively requires clear visibility into recurring expenses, monthly budget limits, and category-level spending habits. Many individuals rely on manual spreadsheets or disconnected notes, making it difficult to track real-time budget consumption or identify overspending before the end of the month.
 
-The **Personal Expense & Budget Tracker** is a full-stack web application developed using **Java (Spring Boot)**, **PostgreSQL**, **React**, and the **Google Gemini API** to centralize expense logging, automate natural-language expense entry, track monthly budgets, and provide visual spending analytics for individual users.
+The **Personal Expense & Budget Tracker** is a full-stack web application developed using **Java (Spring Boot)**, **PostgreSQL**, **React**, and the **Google Gemini API** to centralize expense logging, automate natural-language expense entry, provide AI-driven monthly budget coaching, track monthly budgets, and deliver visual spending analytics for individual users.
 
 ---
 
 ## 2. Problem Statement
 Existing manual expense-tracking methods suffer from three primary limitations:
-1. **Lack of Real-Time Budget Feedback:** Users often realize they have exceeded their monthly spending limits only after reviewing end-of-month bank statements.
+1. **Lack of Real-Time Budget Feedback & Coaching:** Users often realize they have exceeded their monthly spending limits only after reviewing end-of-month bank statements, without actionable guidance on how to adjust spending habits mid-month.
 2. **Fragmented Data & Poor Visualization:** Raw lists of transactions fail to highlight which spending categories consume the largest share of monthly income.
-3. **Friction in Manual Data Entry & Multi-User Isolation:** Local spreadsheets require tedious multi-field entry for every purchase and lack secure user authentication, relational integrity, and easy filtering/exporting capabilities across time periods.
+3. **Friction in Manual Data Entry & Multi-User Isolation:** Local spreadsheets require tedious multi-field entry for every purchase and lack secure user authentication, session isolation, relational integrity, and easy filtering/exporting capabilities across time periods.
 
 ---
 
 ## 3. Project Objectives
 
 ### 3.1 General Objective
-To design, develop, test, and deploy a secure, AI-assisted multi-user full-stack web application that enables individuals to record daily expenses effortlessly, manage monthly category budgets, and analyze personal spending patterns in real time.
+To design, develop, test, and deploy a secure, AI-assisted multi-user full-stack web application that enables individuals to record daily expenses effortlessly, manage monthly category budgets, receive personalized AI spending insights, and analyze personal financial patterns in real time.
 
 ### 3.2 Specific Objectives
 1. **Relational Data Modeling:** To design and implement a normalized PostgreSQL database schema (`users`, `categories`, `expenses`) that enforces data integrity through primary keys, foreign keys, and cascading rules.
-2. **RESTful Backend & AI Integration:** To build a modular backend API using Java and Spring Boot (`Model-DAO-Controller` architecture) with parameterized SQL queries (`JdbcTemplate`) for CRUD operations and Spring `RestClient` integration with the **Google Gemini API (`gemini-3.5-flash-lite`)** for natural-language expense parsing.
-3. **User Authentication & Security:** To implement secure user registration and login endpoints utilizing `BCrypt` password hashing and externalized environment variables (`GEMINI_API_KEY`) so each user's financial records and API credentials remain private and secure.
+2. **RESTful Backend & Resilient AI Integration:** To build a modular backend API using Java and Spring Boot (`Model-DAO-Controller` architecture) with parameterized SQL queries (`JdbcTemplate`) for CRUD operations and Spring `RestClient` integration with the **Google Gemini API** (`gemini-2.5-flash-lite`, `gemini-2.5-flash`, `gemini-3.5-flash-lite`) featuring multi-model failover for natural-language expense parsing and monthly budget coaching.
+3. **Landing Experience, Authentication & Session Security:** To provide a public SaaS landing page with modal login/registration flows, `BCrypt` password hashing, password reset token support, `sessionStorage`-based browser session isolation, and externalized environment variables (`GEMINI_API_KEY`).
 4. **Budget Tracking & Over-Budget Alerts:** To enable users to create custom spending categories with monthly limits and receive immediate visual progress indicators when spending approaches or exceeds those limits.
 5. **Interactive Data Visualization & Reporting:** To develop a responsive React user interface featuring month/year filtering, Recharts donut and bar visualizations, keyword/category search, and one-click `.csv` export functionality.
 
@@ -35,9 +35,11 @@ To design, develop, test, and deploy a secure, AI-assisted multi-user full-stack
 ## 4. Scope of the Project
 
 ### 4.1 In-Scope Features
-- User registration, login, and session persistence.
+- Public SaaS landing page with dedicated **Log In** and **Get Started** modal entry points.
+- User registration, login, password reset workflow, and browser-tab session isolation (`sessionStorage`).
 - Automated creation of default budget categories upon new account registration.
-- **AI Natural-Language Expense Parser:** Converts plain-English descriptions (e.g., *"Spent $24.50 on lunch at Chipotle yesterday"*) into structured JSON (`description`, `amount`, `categoryName`, and ISO date) to auto-fill expense forms.
+- **AI Natural-Language Expense Parser (Smart Fill):** Converts plain-English descriptions (e.g., *"Spent $18.50 at Chipotle yesterday"*) into structured JSON (`description`, `amount`, `categoryName`, and ISO date) to auto-fill expense forms.
+- **AI Monthly Budget Coach:** Evaluates monthly budget totals, category spending ratios, and recent transactions to return a status badge (`on_track`, `warning`, `over_budget`), headline summary, and three actionable saving tips.
 - Custom category creation and deletion with monthly dollar limits.
 - Full CRUD operations (Add, View, Edit, Delete) for financial expenses.
 - Monthly filtering (`YYYY-MM`), keyword search, category filtering, and CSV report downloads.
@@ -53,18 +55,19 @@ To design, develop, test, and deploy a secure, AI-assisted multi-user full-stack
 ## 5. System Requirements Specification (SRS)
 
 ### 5.1 Functional Requirements
-- **FR-01 (Account Registration & Login):** The system shall allow new users to register with a unique username and email, encrypt passwords using `BCrypt`, and authenticate returning users.
+- **FR-01 (Landing Page, Registration & Login):** Unauthenticated visitors shall view a public product landing page with modal entry points for **Log In** (`login` mode) and **Get Started** (`register` mode). The system shall encrypt passwords using `BCrypt`, support password reset tokens, and store active user state in `sessionStorage` so closing the browser terminates the session.
 - **FR-02 (Category & Budget Management):** Authenticated users shall be able to create spending categories with a designated `monthly_budget` and delete existing categories without losing historical expense amounts.
-- **FR-03 (AI Natural-Language Expense Parsing):** The system shall accept free-form expense text alongside the user's active category list, invoke the Google Gemini API via `POST /api/ai/parse-expense`, and auto-populate the expense entry form with extracted fields.
-- **FR-04 (Expense Recording & Modification):** Users shall be able to log new expenses (amount, category, description, date), edit existing entries, and delete entries.
-- **FR-05 (Monthly Budget Calculation):** The system shall dynamically calculate total spent, remaining balance, and percentage utilized per category for any selected month and year.
-- **FR-06 (Analytics & Export):** The system shall render category breakdown charts and allow users to filter expenses by search text or category and export visible records to a `.csv` file.
+- **FR-03 (AI Natural-Language Expense Parsing):** The system shall accept free-form expense text alongside the user's active category list via `POST /api/ai/parse-expense`, resolve relative dates against `LocalDate.now()`, and auto-populate the expense entry form with extracted fields.
+- **FR-04 (AI Monthly Budget Coach):** The system shall aggregate monthly budget totals, per-category progress, and recent transactions via `POST /api/ai/budget-coach` and render a structured financial review (`headline`, `status`, and `insights[]`) that automatically resets when the user switches months.
+- **FR-05 (Expense Recording & Modification):** Users shall be able to log new expenses (amount, category, description, date), edit existing entries, and delete entries.
+- **FR-06 (Monthly Budget Calculation):** The system shall dynamically calculate total spent, remaining balance, and percentage utilized per category for any selected month and year.
+- **FR-07 (Analytics & Export):** The system shall render category breakdown charts and allow users to filter expenses by search text or category and export visible records to a `.csv` file.
 
 ### 5.2 Non-Functional Requirements
-- **NFR-01 (Security):** Passwords shall never be stored or transmitted back to the client in plain text; all SQL operations shall use parameterized queries to prevent SQL injection; third-party API keys (`GEMINI_API_KEY`) shall be injected via environment variables and excluded from version control.
-- **NFR-02 (Usability & Accessibility):** The user interface shall use a low-glare color palette, clear visual hierarchy, loading indicators during AI requests, and responsive grid layouts across desktop and tablet screens.
-- **NFR-03 (Maintainability):** The codebase shall follow separation of concerns across database (`schema.sql`), backend layers (`model`, `dao`, `controller`), and modular React UI components.
-- **NFR-04 (Performance):** Local CRUD API responses and dashboard filter updates shall execute within sub-second latency, while AI parsing requests provide graceful fallback alerts on timeout or invalid input.
+- **NFR-01 (Security & Privacy):** Passwords shall never be stored or transmitted back to the client in plain text; all SQL operations shall use parameterized queries to prevent SQL injection; third-party API keys (`GEMINI_API_KEY`) shall be injected via server-side environment variables and excluded from version control; browser sessions shall use `sessionStorage` to protect sensitive financial records on shared devices.
+- **NFR-02 (AI Reliability & Fault Tolerance):** `AiController.callGeminiWithFallback()` shall sequentially attempt `gemini-2.5-flash-lite`, `gemini-2.5-flash`, and `gemini-3.5-flash-lite` with a 1-second retry backoff on `503 Service Unavailable` or `429 Too Many Requests` errors.
+- **NFR-03 (Usability & Accessibility):** The user interface shall use a Modern Slate Navy & Sapphire frosted-card design system (`#1e3a5f` accents on `#eef3f9` dot-grid canvas), clear visual hierarchy, loading indicators during AI requests, and responsive grid layouts across desktop and tablet screens.
+- **NFR-04 (Maintainability):** The codebase shall follow separation of concerns across database (`schema.sql`), backend layers (`model`, `dao`, `controller`), and modular React UI components.
 
 ---
 
@@ -73,26 +76,25 @@ To design, develop, test, and deploy a secure, AI-assisted multi-user full-stack
 This project was executed following an **Iterative Incremental SDLC Model**, allowing each architectural layer to be built, verified, and integrated before adding AI capabilities and higher-level analytics:
 
 ### Phase 1: Requirement Analysis & Planning
-- Defined core user stories (account creation, budget setup, AI-assisted and manual daily expense logging, monthly review).
-- Selected the technology stack: **PostgreSQL** (relational storage), **Java + Spring Boot + `JdbcTemplate` + `RestClient`** (REST API & AI gateway), **Google Gemini API (`gemini-3.5-flash-lite`)** (NLP extraction), and **React + Vite + Recharts** (client UI).
+- Defined core user stories (landing page onboarding, account creation, budget setup, AI-assisted and manual daily expense logging, AI monthly budget coaching, and monthly review).
+- Selected the technology stack: **PostgreSQL** (relational storage), **Java + Spring Boot + `JdbcTemplate` + `RestClient`** (REST API & AI gateway), **Google Gemini API** (NLP extraction & financial coaching), and **React + Vite + Recharts** (client UI).
 
 ### Phase 2: System & Database Design
 - Designed the Entity-Relationship (ER) model with three normalized tables (`users`, `categories`, `expenses`).
 - Established referential integrity rules (`ON DELETE CASCADE` for user deletion; `ON DELETE SET NULL` when a category is deleted so historical expenses are preserved as *Uncategorized*).
-- Defined RESTful API endpoint contracts (`/api/users`, `/api/categories`, `/api/expenses`, and `/api/ai/parse-expense`).
+- Defined RESTful API endpoint contracts (`/api/users`, `/api/categories`, `/api/expenses`, `/api/ai/parse-expense`, and `/api/ai/budget-coach`).
 
 ### Phase 3: Implementation (Backend, AI Integration & Frontend)
 - **Database Layer:** Authored `schema.sql` and `data.sql` for automated schema initialization.
-- **Backend & AI Layer:** Implemented Java POJO models, `JdbcTemplate` DAO classes, `BCrypt` password hashing, and Spring `@RestController` endpoints (`UserController`, `CategoryController`, `ExpenseController`, and `AiController` using Spring `RestClient` with structured JSON schema prompting).
-- **Frontend Layer:** Built modular React components (`Auth.jsx`, `SpendingCharts.jsx`, `BudgetCards.jsx`, `ExpenseTable.jsx`) with AI quick-add auto-fill state management, CSV generation, and a low-glare Stone & Sage stylesheet (`App.css`).
-
+- **Backend & AI Layer:** Implemented Java POJO models, `JdbcTemplate` DAO classes, `BCrypt` password hashing, and Spring `@RestController` endpoints (`UserController`, `CategoryController`, `ExpenseController`, and `AiController` featuring `callGeminiWithFallback()` and structured JSON schema prompting).
+- **Frontend Layer:** Built modular React components (`Auth.jsx`, `SpendingCharts.jsx`, `BudgetCards.jsx`, `ExpenseTable.jsx`) with a public SaaS landing page, modal authentication (`sessionStorage`), AI Smart Fill auto-fill, AI Monthly Budget Coach card, CSV export, and a Modern Slate Navy & Sapphire stylesheet (`index.css` and `App.css`).
 ### Phase 4: Testing & Verification
-- **API Unit & Integration Testing:** Verified all `GET`, `POST`, `PUT`, and `DELETE` endpoints including `/api/ai/parse-expense`, confirming HTTP status codes (`200`, `201`, `400`, `401`, `404`, `409`, `500`), Gemini JSON parsing, and database persistence in pgAdmin 4.
-- **End-to-End UI Testing:** Tested multi-user sign-up isolation, AI natural-language form auto-filling (including relative dates and category matching), over-budget alert thresholds, month/year switching, search filtering, and `.csv` file exports across browser sessions.
+- **API Unit & Integration Testing:** Verified all `GET`, `POST`, `PUT`, and `DELETE` endpoints including `/api/ai/parse-expense` and `/api/ai/budget-coach`, confirming HTTP status codes (`200`, `201`, `400`, `401`, `404`, `409`, `500`, `503`), multi-model Gemini fallback behavior, JSON parsing, and database persistence in pgAdmin 4.
+- **End-to-End UI Testing:** Tested landing page modal transitions (`Log In` vs. `Get Started`), `sessionStorage` auto-logout on browser close, AI natural-language form auto-filling, AI Monthly Budget Coach status highlights, over-budget alert thresholds, month/year switching, search filtering, and `.csv` file exports.
 
 ### Phase 5: Deployment & Documentation
 - Configured `.gitignore` and `application.properties.example` to protect sensitive database credentials and `GEMINI_API_KEY`.
-- Created a one-click local launch script (`start-app.bat`) and published version-controlled source code and documentation to GitHub.
+- Created local launch scripts and published version-controlled source code and Mermaid architecture documentation to GitHub.
 
 ---
 
@@ -100,13 +102,15 @@ This project was executed following an **Iterative Incremental SDLC Model**, all
 
 | Test ID | Test Scenario | Input / Action | Expected Result | Status |
 | :--- | :--- | :--- | :--- | :--- |
-| **TC-01** | User Registration | Submit new username, email, and password | User saved with `BCrypt` hash; 3 starter categories created; redirected to dashboard | **Passed** |
-| **TC-02** | Duplicate Email Check | Register with an already existing email | Backend returns `409 Conflict` and UI displays error alert | **Passed** |
-| **TC-03** | Create Budget Category | Enter category `Fitness` and limit `100.00` | New budget card appears with `$0.00 / $100.00` and `$100.00 remaining` | **Passed** |
-| **TC-04** | Add & Edit Expense | Add `$120.00` expense under `Fitness`, then edit to `$85.00` | Budget card turns red when over `$100.00`, then updates to `$15.00 remaining` after edit | **Passed** |
-| **TC-05** | Month Filter & Charts | Switch month picker from current month to prior month | Charts, budget totals, and expense table dynamically update to match selected `YYYY-MM` | **Passed** |
-| **TC-06** | Search & CSV Export | Filter by keyword and click **Export CSV** | Downloads `expenses_YYYY-MM.csv` containing only the filtered rows | **Passed** |
-| **TC-07** | AI Natural-Language Quick-Add | Enter *"Spent $24.50 on lunch at Chipotle today"* and click AI auto-fill | `POST /api/ai/parse-expense` returns `200 OK`; form auto-fills Description (`Lunch at Chipotle`), Amount (`24.50`), matching Category, and ISO Date | **Passed** |
+| **TC-01** | Landing Page & Modal Registration | Click **Get Started** on landing page; submit new username, email, and password | Modal opens in `register` mode; user saved with `BCrypt` hash; 3 starter categories created; redirected to dashboard | **Passed** |
+| **TC-02** | Duplicate Email Check | Register with an already existing email | Backend returns `409 Conflict` and modal displays error alert | **Passed** |
+| **TC-03** | Session Isolation on Close | Log in, close browser completely, and reopen `http://localhost:5173` | `sessionStorage` clears on browser close; user is returned to the public landing page | **Passed** |
+| **TC-04** | Create Budget Category | Enter category `Fitness` and limit `100.00` | New budget card appears with `$0.00 / $100.00` and `$100.00 remaining` | **Passed** |
+| **TC-05** | Add & Edit Expense | Add `$120.00` expense under `Fitness`, then edit to `$85.00` | Budget card turns red when over `$100.00`, then updates to `$15.00 remaining` after edit | **Passed** |
+| **TC-06** | Month Filter & Charts | Switch month picker from current month to prior month | Charts, budget totals, and expense table dynamically update to match selected `YYYY-MM`; prior AI coach insights reset | **Passed** |
+| **TC-07** | Search & CSV Export | Filter by keyword and click **Export CSV** | Downloads `expenses_YYYY-MM.csv` containing only the filtered rows | **Passed** |
+| **TC-08** | AI Natural-Language Quick-Add | Enter *"Spent $18.50 at Chipotle yesterday"* and click **Smart Fill** | `POST /api/ai/parse-expense` returns `200 OK`; form auto-fills Description, Amount (`18.50`), matching Category, and ISO Date | **Passed** |
+| **TC-09** | AI Monthly Budget Coach & Failover | Click **Analyze My Spending** on dashboard | `POST /api/ai/budget-coach` (with automatic multi-model failover) returns `200 OK`; displays status-colored card with headline and 3 tailored tips | **Passed** |
 
 ---
 
@@ -121,18 +125,21 @@ flowchart LR
     Gemini([External System: Google Gemini API])
 
     subgraph System [Personal Expense & Budget Tracker System]
-        UC1([Register Account])
-        UC2([Log In / Authenticate])
+        UC0([View SaaS Landing Page])
+        UC1([Register Account via Get Started Modal])
+        UC2([Log In / Reset Password via Log In Modal])
         UC3([Create & Delete Budget Categories])
         UC4([Set Monthly Budget Limits])
-        UC5([AI Quick-Add Expense via Natural Language])
+        UC5([AI Quick-Add Expense via Smart Fill])
         UC6([Add, Edit & Delete Expenses])
-        UC7([Filter Expenses by Month, Category & Keyword])
-        UC8([View Spending Analytics Donut & Bar Charts])
-        UC9([Export Monthly Report to CSV])
-        UC10([Log Out])
+        UC7([Analyze Monthly Spending via AI Budget Coach])
+        UC8([Filter Expenses by Month, Category & Keyword])
+        UC9([View Spending Analytics Donut & Bar Charts])
+        UC10([Export Monthly Report to CSV])
+        UC11([Log Out / Auto-Clear Session])
     end
 
+    Guest --> UC0
     Guest --> UC1
     Guest --> UC2
 
@@ -144,10 +151,12 @@ flowchart LR
     User --> UC8
     User --> UC9
     User --> UC10
+    User --> UC11
 
     UC1 -.->|includes| UC4
     UC5 -.->|extends| UC6
     UC5 <-->|HTTPS / JSON| Gemini
+    UC7 <-->|HTTPS / JSON| Gemini
 ```
 
 ### 8.2 Data Flow Diagram — Level 0 (Context Diagram)
@@ -158,20 +167,22 @@ flowchart LR
     System((0.0 Personal Expense & Budget Tracker System))
     Gemini[External Entity: Google Gemini API]
 
-    User -->|Registration / Login Credentials| System
+    User -->|Registration / Login / Reset Credentials| System
     User -->|Category & Monthly Budget Details| System
     User -->|Natural-Language Expense Sentence| System
     User -->|Expense Details Amount, Date, Category| System
+    User -->|Request Monthly AI Coaching Insights| System
     User -->|Month, Search & Category Filters| System
 
-    System -->|Authentication Status & User Profile| User
+    System -->|Landing Page, Auth Status & User Profile| User
     System -->|Auto-Filled Expense Form Fields| User
+    System -->|AI Budget Coach Headline, Status & Saving Tips| User
     System -->|Budget Progress & Over-Budget Alerts| User
     System -->|Interactive Charts & Filtered Expense List| User
     System -->|Downloadable CSV Report .csv| User
 
-    System -->|Structured Expense Prompt + Categories| Gemini
-    Gemini -->|Extracted Expense JSON| System
+    System -->|Expense Parsing & Budget Coaching JSON Prompts| Gemini
+    Gemini -->|Structured JSON Responses with Model Failover| System
 ```
 
 ### 8.3 Data Flow Diagram — Level 1
@@ -181,11 +192,12 @@ flowchart TD
     User[User]
     Gemini[Google Gemini API]
 
-    P1((1.0 User Auth & Onboarding))
+    P1((1.0 Landing Page, Auth & Onboarding))
     P2((2.0 Manage Budget Categories))
     P3((3.0 Manage Expense Transactions))
     P4((4.0 Analytics, Filtering & CSV Export))
-    P5((5.0 AI Expense Parser))
+    P5((5.0 AI Expense Parser - Smart Fill))
+    P6((6.0 AI Monthly Budget Coach))
 
     D1[(D1: users)]
     D2[(D2: categories)]
@@ -194,7 +206,7 @@ flowchart TD
     User -->|Credentials Username, Email, Password| P1
     P1 <-->|Verify / Store BCrypt Hash| D1
     P1 -->|Seed 3 Default Categories| D2
-    P1 -->|User Session userId| User
+    P1 -->|Session State in sessionStorage| User
 
     User -->|Create / Delete Category & Limit| P2
     P2 <-->|Read / Write Category Records| D2
@@ -205,6 +217,13 @@ flowchart TD
     P5 -->|JSON Extraction Prompt| Gemini
     Gemini -->|Parsed JSON Description, Amount, Category, Date| P5
     P5 -->|Auto-Filled Form Values| User
+
+    User -->|Analyze My Spending Trigger| P6
+    D2 -->|Monthly Category Budgets| P6
+    D3 -->|Monthly Expenses| P6
+    P6 -->|Financial Coaching Prompt| Gemini
+    Gemini -->|Structured Headline, Status & Tips JSON| P6
+    P6 -->|Coaching Insights Card| User
 
     User -->|Add / Edit / Delete Expense| P3
     P3 <-->|Insert / Update / Delete Records| D3
@@ -219,19 +238,21 @@ flowchart TD
 
 ### 8.4 Sequence Diagrams
 
-#### Sequence 1: User Registration & Onboarding
+#### Sequence 1: Landing Page Registration & Onboarding
 
 ```mermaid
 sequenceDiagram
     autonumber
     actor User
-    participant React as React Frontend Auth.jsx
+    participant React as React Frontend App.jsx & Auth.jsx
     participant Ctrl as UserController Spring Boot
     participant Sec as BCryptPasswordEncoder
     participant UDAO as UserDAO JdbcTemplate
     participant CDAO as CategoryDAO JdbcTemplate
     participant DB as PostgreSQL Database
 
+    User->>React: Click Get Started on Landing Page
+    React-->>User: Open Auth Modal in register mode
     User->>React: Enter username, email, password & click Create Account
     React->>Ctrl: POST /api/users/register JSON payload
     Ctrl->>UDAO: findByEmail email
@@ -260,7 +281,7 @@ sequenceDiagram
 
     Ctrl->>Ctrl: user.setPasswordHash null
     Ctrl-->>React: 201 Created User JSON without password
-    React->>React: Save user in localStorage & switch to Dashboard
+    React->>React: Save user in sessionStorage & close modal
     React-->>User: Display Personal Expense & Budget Dashboard
 ```
 
@@ -301,11 +322,11 @@ sequenceDiagram
         ECtrl-->>React: 200 OK Expenses JSON
     end
 
-    React->>React: Recalculate monthly spent, progress bars & Recharts data
-    React-->>User: Render updated budget cards, charts & expense table
-```
+Use code with caution.
+React->>React: Recalculate monthly spent, progress bars & Recharts data
+React-->>User: Render updated budget cards, charts & expense table
 
-#### Sequence 3: AI Natural-Language Expense Parsing & Auto-Fill
+#### Sequence 3: AI Smart Fill & AI Monthly Budget Coach (with Multi-Model Failover)
 
 ```mermaid
 sequenceDiagram
@@ -315,31 +336,44 @@ sequenceDiagram
     participant ACtrl as AiController Spring Boot
     participant Gemini as Google Gemini API
 
-    User->>React: Enter "Spent $24.50 on lunch at Chipotle today" & click AI Quick-Add
-    React->>ACtrl: POST /api/ai/parse-expense { text, categories }
-    ACtrl->>ACtrl: Build prompt with LocalDate.now() & user categories
-    ACtrl->>Gemini: POST /v1beta/models/gemini-3.5-flash-lite:generateContent?key=GEMINI_API_KEY
-    Gemini-->>ACtrl: 200 OK Candidate JSON text
-    ACtrl->>ACtrl: Strip markdown fences & parse JSON map
-    ACtrl-->>React: 200 OK { description, amount, categoryName, date }
-    React->>React: Match categoryName to categoryId & populate form state
-    React-->>User: Display auto-filled Expense Form ready for review & submission
-```
+    rect rgb(238, 243, 249)
+        Note over User,Gemini: Flow A: AI Natural-Language Quick-Add (Smart Fill)
+        User->>React: Enter "Spent $18.50 at Chipotle yesterday" & click Smart Fill
+        React->>ACtrl: POST /api/ai/parse-expense { text, categories }
+        ACtrl->>ACtrl: Build prompt with LocalDate.now() & user categories
+        ACtrl->>Gemini: POST gemini-2.5-flash-lite (responseMimeType: application/json)
+        alt Primary model succeeds
+            Gemini-->>ACtrl: 200 OK Candidate JSON text
+        else 503 Service Unavailable / 429 Rate Limit
+            ACtrl->>Gemini: Backoff 1s & retry gemini-2.5-flash / gemini-3.5-flash-lite
+            Gemini-->>ACtrl: 200 OK Candidate JSON text
+        end
+        ACtrl-->>React: 200 OK { description, amount, categoryName, date }
+        React->>React: Match categoryName to categoryId & populate form state
+        React-->>User: Display auto-filled Expense Form ready for review & submission
+    end
 
----
-
-## 9. Conclusion, Limitations & Future Scope
+    rect rgb(230, 244, 241)
+        Note over User,Gemini: Flow B: AI Monthly Budget Coach
+        User->>React: Click Analyze My Spending
+        React->>ACtrl: POST /api/ai/budget-coach { month, totalBudget, totalSpent, budgets, expenses }
+        ACtrl->>Gemini: Financial coaching prompt via callGeminiWithFallback()
+        Gemini-->>ACtrl: 200 OK { headline, insights, status }
+        ACtrl-->>React: 200 OK Coaching Insights JSON
+        React-->>User: Render status-colored card with headline & 3 saving tips
+    end
+    ## 9. Conclusion, Limitations & Future Scope
 
 ### 9.1 Conclusion
-The **Personal Expense & Budget Tracker** successfully achieves all general and specific objectives defined during the planning phase of the Software Development Life Cycle. By combining a normalized **PostgreSQL** relational database, a modular **Java Spring Boot** REST API (`Model-DAO-Controller` architecture with `JdbcTemplate` and `RestClient`), **Google Gemini API** natural-language processing, and an interactive **React** frontend, the system provides a reliable, AI-assisted multi-user platform for managing monthly personal finances.
+The **Personal Expense & Budget Tracker** successfully achieves all general and specific objectives defined during the planning phase of the Software Development Life Cycle. By combining a normalized **PostgreSQL** relational database, a modular **Java Spring Boot** REST API (`Model-DAO-Controller` architecture with `JdbcTemplate` and `RestClient`), resilient **Google Gemini API** integration with multi-model failover, and an interactive **React** frontend, the system provides a reliable, AI-assisted multi-user platform for managing monthly personal finances.
 
-Users can securely register with `BCrypt`-encrypted credentials, define custom category budget limits, log expenses either via plain-English AI parsing or manual entry, and gain immediate visual insight through month-filtered **Recharts** visualizations and downloadable `.csv` reports. The project demonstrates end-to-end full-stack software engineering principles, external LLM integration, parameterized SQL security, and responsive user-centered design.
+Visitors are greeted by a clean SaaS landing page with modal authentication and `sessionStorage` privacy protection, while authenticated users can define custom category budget limits, log expenses either via plain-English AI Smart Fill or manual entry, receive tailored monthly insights from the AI Budget Coach, and analyze spending through month-filtered **Recharts** visualizations and downloadable `.csv` reports.
 
 ---
 
 ### 9.2 Current System Limitations
-1. **Client-Side Session Storage:** User session state currently relies on browser `localStorage` storing the authenticated user profile rather than stateless cryptographic tokens (JWT) or server-side HTTP-only cookies.
-2. **Text-Only AI Entry (No Receipt OCR):** While users can enter expenses via natural-language text, the system does not yet parse uploaded receipt images or bank statement files (`OFX`/`CSV`).
+1. **Client-Side Session Storage:** User session state relies on browser `sessionStorage` storing the authenticated user profile (which automatically clears when the browser closes) rather than stateless cryptographic tokens (JWT) or server-side HTTP-only cookies.
+2. **Text-Only AI Entry (No Receipt OCR):** While users can enter expenses via natural-language text and generate monthly AI coaching insights, the system does not yet parse uploaded receipt images or bank statement files (`OFX`/`CSV`).
 3. **Single-Currency Support:** All monetary values and budget calculations are formatted in a single default currency (`USD`) without multi-currency conversion.
 4. **No Automated Recurring Schedules:** Monthly fixed bills (e.g., rent or subscriptions) must be logged individually each month rather than generated automatically.
 
@@ -347,7 +381,7 @@ Users can securely register with `BCrypt`-encrypted credentials, define custom c
 
 ### 9.3 Future Scope & Enhancements
 1. **Stateless JWT Authentication & Route Guards:** Implement Spring Security with JSON Web Tokens (`JJWT`) so every `/api/expenses`, `/api/categories`, and `/api/ai` request cryptographically verifies user ownership on the server side.
-2. **Multimodal Receipt Scanning & AI Budget Insights:** Extend the Gemini integration to extract line items from uploaded receipt photos and generate personalized monthly spending recommendations.
+2. **Multimodal Receipt Scanning:** Extend the Gemini integration to extract line items and totals directly from uploaded receipt photos.
 3. **Multi-Month Trend & Forecasting Analytics:** Add a 6-to-12-month historical line chart and average monthly burn-rate projections to help users forecast long-term savings goals.
 4. **Recurring Expenses & Budget Notifications:** Introduce a scheduled Spring Boot background job (`@Scheduled`) to auto-log recurring bills and send automated email alerts when a category reaches 80% or 100% of its monthly limit.
 5. **Cloud Deployment & CI/CD Pipeline:** Containerize the backend with Docker and configure automated GitHub Actions pipelines for continuous deployment to Render and Vercel.

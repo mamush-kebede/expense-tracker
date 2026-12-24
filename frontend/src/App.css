@@ -5,7 +5,6 @@
 body {
   margin: 0;
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  background-color: #f3efe6;
   color: #1c1917;
   -webkit-font-smoothing: antialiased;
 }
@@ -502,8 +501,6 @@ tr:last-child td {
   }
 }
 
-
-
 .subsection-title-left {
   text-align: left;
   font-size: 1.15rem;
@@ -511,6 +508,7 @@ tr:last-child td {
   color: #1c1917;
   margin: 24px 0 12px;
 }
+
 /* =========================================
    Login & Registration Page (Auth.jsx)
    ========================================= */
@@ -520,7 +518,7 @@ tr:last-child td {
   align-items: center;
   justify-content: center;
   padding: 24px 16px;
-  background-color: #f3efe6;
+  background: transparent;
 }
 
 .auth-card {
@@ -631,6 +629,7 @@ tr:last-child td {
   margin-bottom: 14px;
   text-align: left;
 }
+
 /* =========================================
    Budget Cards Polish (BudgetCards.jsx)
    ========================================= */
@@ -718,6 +717,7 @@ tr:last-child td {
   color: #dc2626;
   font-weight: 600;
 }
+
 /* =========================================
    Expense Table Icon Buttons & Row Polish
    ========================================= */
@@ -727,17 +727,6 @@ tr:last-child td {
 
 .expense-table tbody tr:hover {
   background-color: #f7f4ec;
-}
-
-.category-badge {
-  display: inline-block;
-  background-color: #f3efe6;
-  border: 1px solid #d6cfc2;
-  color: #292524;
-  font-size: 0.82rem;
-  font-weight: 600;
-  padding: 4px 10px;
-  border-radius: 999px;
 }
 
 .amount-cell {
@@ -777,10 +766,7 @@ tr:last-child td {
   border-color: #fecaca;
   color: #dc2626;
 }
-.description-cell {
-  text-transform: capitalize;
-  color: #292524;
-}
+
 /* =========================================
    Harmonize Category Pill & Description Text
    ========================================= */
@@ -808,6 +794,7 @@ tr:last-child td {
   padding: 4px 11px;
   border-radius: 999px;
 }
+
 .label-row {
   display: flex;
   justify-content: space-between;
@@ -838,4 +825,416 @@ tr:last-child td {
   margin-bottom: 14px;
   text-align: left;
   line-height: 1.4;
+}
+
+/* =========================================
+   Background Image Card Contrast & Auth Badge
+   ========================================= */
+.auth-badge {
+  display: inline-block;
+  background-color: #e6f0ec;
+  color: #2f6f5e;
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 4px 12px;
+  border-radius: 999px;
+  margin-bottom: 10px;
+}
+
+.auth-subtitle {
+  margin: 0;
+  font-size: 0.92rem;
+  color: #57534e;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.auth-card,
+.unified-navbar,
+.kpi-card,
+.card,
+.budget-card,
+.inline-form,
+.table-wrapper {
+  background-color: rgba(252, 250, 245, 0.93);
+  backdrop-filter: blur(6px);
+}
+/* =========================================
+   AI Monthly Budget Coach Card
+   ========================================= */
+.coach-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.coach-subtext {
+  font-size: 0.88rem;
+  color: #57534e;
+  margin-top: 2px;
+  text-align: left;
+}
+
+.coach-results {
+  margin-top: 16px;
+  padding: 16px 18px;
+  border-radius: 10px;
+  background-color: rgba(47, 111, 94, 0.08);
+  border-left: 4px solid #2f6f5e;
+  text-align: left;
+}
+
+.coach-results.status-warning {
+  background-color: rgba(217, 119, 6, 0.09);
+  border-left-color: #d97706;
+}
+
+.coach-results.status-over_budget {
+  background-color: rgba(220, 38, 38, 0.08);
+  border-left-color: #dc2626;
+}
+
+.coach-headline {
+  font-weight: 700;
+  font-size: 0.98rem;
+  color: #1c1917;
+  margin-bottom: 10px;
+}
+
+.coach-tips-list {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.9rem;
+  color: #292524;
+  line-height: 1.45;
+}
+/* =========================================
+   Full App Theme: Modern Slate Navy & Crisp White
+   ========================================= */
+.auth-card,
+.unified-navbar,
+.kpi-card,
+.card,
+.budget-card,
+.inline-form,
+.table-wrapper {
+  background-color: rgba(255, 255, 255, 0.94);
+  border-color: #dbe2ea;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+}
+
+.month-picker-compact,
+.user-pill,
+.category-badge,
+.btn-secondary,
+.btn-small {
+  background-color: #f1f5f9;
+  border-color: #cbd5e1;
+  color: #1e293b;
+}
+
+.btn-logout-inline {
+  background-color: #ffffff;
+  border-color: #cbd5e1;
+  color: #1e293b;
+}
+
+.btn-logout-inline:hover,
+.btn-secondary:hover,
+.btn-small:hover {
+  background-color: #e2e8f0;
+}
+
+th {
+  background-color: #f8fafc;
+  color: #475569;
+  border-bottom-color: #e2e8f0;
+}
+
+td {
+  border-bottom-color: #f1f5f9;
+}
+
+.expense-table tbody tr:hover {
+  background-color: #f8fafc;
+}
+
+.progress-bar,
+.progress-bar-bg {
+  background-color: #e2e8f0;
+}
+
+.user-avatar,
+.btn-primary,
+.progress-fill,
+.progress-bar-fill.fill-ok {
+  background-color: #1e3a5f !important;
+  color: #ffffff;
+}
+
+.btn-primary:hover {
+  background-color: #152944 !important;
+}
+
+.kpi-value.text-sage,
+.text-success,
+.auth-toggle-btn,
+.forgot-link-btn {
+  color: #1e3a5f;
+}
+
+.auth-toggle-btn:hover {
+  color: #152944;
+}
+
+.table-icon-btn.edit-btn:hover {
+  background-color: rgba(30, 58, 95, 0.1);
+  border-color: rgba(30, 58, 95, 0.25);
+  color: #1e3a5f;
+}
+
+.form-group input:focus,
+.inline-form input:focus,
+.inline-form select:focus,
+.table-controls input:focus,
+.table-controls select:focus {
+  outline: none;
+  border-color: #1e3a5f;
+  box-shadow: 0 0 0 3px rgba(30, 58, 95, 0.15);
+}
+
+.auth-success {
+  background-color: rgba(30, 58, 95, 0.09);
+  color: #1e3a5f;
+  border-color: rgba(30, 58, 95, 0.25);
+}
+
+.coach-results {
+  background-color: rgba(30, 58, 95, 0.06);
+  border-left-color: #1e3a5f;
+}
+/* Force AI Quick-Add input to expand and push Smart Fill to the far right */
+.ai-quick-form {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  margin-bottom: 14px;
+}
+
+/* Keep AI Quick-Add input and Smart Fill button on ONE single line */
+.inline-form.ai-quick-form {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.inline-form.ai-quick-form input {
+  flex: 1 1 auto;
+  width: auto;
+  min-width: 0;
+}
+
+.inline-form.ai-quick-form .form-action-btn,
+.inline-form button[type='submit'] {
+  flex: 0 0 145px;
+  width: 145px;
+  margin-left: auto;
+  text-align: center;
+}
+/* =========================================
+   Landing Page & Login Modal Overlay
+   ========================================= */
+.landing-page {
+  min-height: 100vh;
+  max-width: 1160px;
+  margin: 0 auto;
+  padding: 24px 20px 60px;
+  display: flex;
+  flex-direction: column;
+}
+
+.landing-navbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background-color: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(8px);
+  border: 1px solid #dbe2ea;
+  border-radius: 12px;
+  padding: 14px 22px;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+}
+
+.landing-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.brand-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background-color: #1e3a5f;
+}
+
+.brand-title {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.landing-nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.landing-hero {
+  margin: 56px auto 0;
+  max-width: 860px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.landing-pill {
+  display: inline-block;
+  background-color: rgba(30, 58, 95, 0.1);
+  color: #1e3a5f;
+  font-size: 0.82rem;
+  font-weight: 700;
+  padding: 6px 14px;
+  border-radius: 999px;
+  margin-bottom: 18px;
+}
+
+.landing-hero h1 {
+  margin: 0 0 16px;
+  font-size: 2.5rem;
+  font-weight: 800;
+  line-height: 1.2;
+  color: #0f172a;
+}
+
+.landing-description {
+  margin: 0 0 28px;
+  max-width: 660px;
+  font-size: 1.05rem;
+  line-height: 1.6;
+  color: #334155;
+  background-color: rgba(255, 255, 255, 0.86);
+  backdrop-filter: blur(6px);
+  padding: 14px 20px;
+  border-radius: 12px;
+  border: 1px solid #dbe2ea;
+}
+
+.landing-cta-group {
+  margin-bottom: 44px;
+}
+
+.landing-cta-btn {
+  padding: 13px 28px;
+  font-size: 1rem;
+  border-radius: 10px;
+  box-shadow: 0 6px 18px rgba(30, 58, 95, 0.2);
+}
+
+.landing-features {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+  text-align: left;
+}
+
+.landing-feature-card {
+  background-color: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(8px);
+  border: 1px solid #dbe2ea;
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+}
+
+.landing-feature-card h3 {
+  margin: 0 0 8px;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #1e3a5f;
+}
+
+.landing-feature-card p {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: #475569;
+}
+
+/* Login Popup Modal */
+.auth-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(15, 23, 42, 0.55);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 1000;
+}
+
+.auth-modal-container {
+  position: relative;
+  width: 100%;
+  max-width: 420px;
+}
+
+.auth-modal-container .auth-wrapper {
+  min-height: auto;
+  padding: 0;
+}
+
+.auth-modal-close {
+  position: absolute;
+  top: 12px;
+  right: 14px;
+  width: 30px;
+  height: 30px;
+  border: none;
+  border-radius: 8px;
+  background-color: #f1f5f9;
+  color: #334155;
+  font-size: 1.3rem;
+  line-height: 1;
+  cursor: pointer;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.auth-modal-close:hover {
+  background-color: #e2e8f0;
+  color: #0f172a;
+}
+
+@media (max-width: 820px) {
+  .landing-hero h1 {
+    font-size: 1.9rem;
+  }
+
+  .landing-features {
+    grid-template-columns: 1fr;
+  }
 }
