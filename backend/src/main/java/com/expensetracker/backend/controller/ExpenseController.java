@@ -29,6 +29,11 @@ public class ExpenseController {
     // POST a new expense: http://localhost:8080/api/expenses
     @PostMapping
     public ResponseEntity<String> createExpense(@RequestBody Expense expense) {
+        if (expense.getAmount() == null || expense.getAmount().doubleValue() <= 0) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body("Amount must be greater than zero");
+        }
+
         int rowsAffected = expenseDAO.addExpense(expense);
         if (rowsAffected > 0) {
             return ResponseEntity.status(HttpStatus.CREATED).body("Expense added successfully");
@@ -45,9 +50,15 @@ public class ExpenseController {
         }
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Expense not found");
     }
+
     // PUT (update) an existing expense: http://localhost:8080/api/expenses/1
     @PutMapping("/{expenseId}")
     public ResponseEntity<String> updateExpense(@PathVariable int expenseId, @RequestBody Expense expense) {
+        if (expense.getAmount() == null || expense.getAmount().doubleValue() <= 0) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body("Amount must be greater than zero");
+        }
+
         expense.setExpenseId(expenseId);
         int rowsAffected = expenseDAO.updateExpense(expense);
         if (rowsAffected > 0) {

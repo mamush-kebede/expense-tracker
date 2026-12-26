@@ -16,7 +16,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @SpringBootTest
 @AutoConfigureMockMvc
-@Transactional // Automatically rolls back test user, category, and expenses in PostgreSQL
+@Transactional
 class ExpenseControllerTest {
 
     @Autowired
@@ -28,14 +28,13 @@ class ExpenseControllerTest {
     private int testUserId;
     private int testCategoryId;
 
-   @BeforeEach
+    @BeforeEach
     void setUpTestUserAndCategory() {
         testUserId = jdbcTemplate.queryForObject(
                 "INSERT INTO users (username, email, password_hash) VALUES ('junit_exp_user', 'junit_exp@example.com', 'hashed') RETURNING user_id",
                 Integer.class
         );
 
-        // Reuse an existing category_id from PostgreSQL so we don't depend on column names
         testCategoryId = jdbcTemplate.queryForObject(
                 "SELECT category_id FROM categories LIMIT 1",
                 Integer.class
@@ -54,17 +53,34 @@ class ExpenseControllerTest {
                 }
                 """.formatted(testUserId, testCategoryId);
 
-        // 1. POST /api/expenses -> 201 Created
         mockMvc.perform(post("/api/expenses")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(expenseJson))
                 .andExpect(status().isCreated())
                 .andExpect(content().string("Expense added successfully"));
 
-        // 2. GET /api/expenses/user/{userId} -> 200 OK with the created expense
         mockMvc.perform(get("/api/expenses/user/" + testUserId))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[*].description", hasItem("Chipotle Lunch")));
+    }
+
+    @Test
+    void createExpense_NegativeOrZeroAmount_Returns400() throws Exception {
+        String negativeExpenseJson = """
+                {
+                  "userId": %d,
+                  "categoryId": %d,
+                  "amount": -15.00,
+                  "description": "Invalid Negative Expense",
+                  "expenseDate": "2026-12-25"
+                }
+                """.formatted(testUserId, testCategoryId);
+
+        mockMvc.perform(post("/api/expenses")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(negativeExpenseJson))
+                .andExpect(status().isBadRequest())
+                .andExpect(content().string("Amount must be greater than zero"));
     }
 
     @Test
