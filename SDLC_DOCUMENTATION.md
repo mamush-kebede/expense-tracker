@@ -94,6 +94,11 @@ This project was executed following an **Iterative Incremental SDLC Model**, all
 
 To ensure production reliability across authentication, financial calculations, and AI endpoints, the application is verified through both an automated JUnit 5 + MockMvc integration test suite and manual end-to-end functional testing.
 
+
+Phase 4: Testing & Verification
+
+To ensure production reliability across authentication, financial calculations, and AI endpoints, the application is verified through both an automated JUnit 5 + MockMvc integration test suite and manual end-to-end functional testing.
+
 ### 4.1 Automated Backend Integration Tests (mvn test)
 
 The Spring Boot backend includes 6 automated integration tests executed via Maven Surefire (cd backend && mvn test). All database-mutating test classes are annotated with @Transactional so test users, categories, and transactions automatically roll back in PostgreSQL after each test run:
@@ -104,7 +109,8 @@ BackendApplicationTests
 UserControllerTest
 	2	POST /api/users/register (valid user with BCrypt hashing) & POST /api/users/login (wrong password)	201 Created on register; 401 Unauthorized on invalid login
 ExpenseControllerTest
-	3	POST /api/expenses (valid & negative amounts), GET /api/expenses/user/{userId}, DELETE /api/expenses/{expenseId}	201 Created on valid expense; 400 Bad Request on amount ≤ 0; 200 OK on list fetch; 404 Not Found on missing ID
+	3	POST /api/expenses (valid & negative amounts), GET /api/expenses/user/{userId}, DELETE /api/expenses/{expenseId}	201 Created on valid expense; 400 Bad Request on amount <= 0; 200 OK on list fetch; 404 Not Found on missing ID
+
 
 
 ### 4.2 End-to-End Functional & AI Verification
