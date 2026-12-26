@@ -91,40 +91,30 @@ This project was executed following an **Iterative Incremental SDLC Model**, all
 
 
 
-### Phase 4: Testing & Verification
+## Phase 4: Testing & Verification
 
-To ensure production reliability across authentication, financial calculations, and AI endpoints, the application is verified through both an automated JUnit 5 + MockMvc integration test suite and manual end-to-end functional testing.
+To ensure production reliability across authentication, financial calculations, and AI endpoints, the application is verified through both an **automated JUnit 5 + MockMvc integration test suite** and **manual end-to-end functional testing**.
 
-### 4.1 Automated Backend Integration Tests (mvn test)
+### 4.1 Automated Backend Integration Tests (`mvn test`)
 
-The Spring Boot backend includes 6 automated integration tests executed via Maven Surefire (cd backend && mvn test). All database-mutating test classes are annotated with @Transactional so test users, categories, and transactions automatically roll back in PostgreSQL after each test run:
+The Spring Boot backend includes **6 automated integration tests** executed via Maven Surefire (`cd backend && mvn test`). All database-mutating test classes are annotated with `@Transactional` so test users, categories, and transactions automatically roll back in PostgreSQL after each test run:
 
-Test Suite	Tests	Endpoints & Scenarios Verified	Expected Outcome
-BackendApplicationTests
-	1	Spring Boot 4.2.1 context initialization and PostgreSQL HikariCP connection pooling	Context loads with 0 errors
-UserControllerTest
-	2	POST /api/users/register (valid user with BCrypt hashing) & POST /api/users/login (wrong password)	201 Created on register; 401 Unauthorized on invalid login
-ExpenseControllerTest
-	3	POST /api/expenses (valid & negative amounts), GET /api/expenses/user/{userId}, DELETE /api/expenses/{expenseId}	201 Created on valid expense; 400 Bad Request on amount <= 0; 200 OK on list fetch; 404 Not Found on missing ID
-
+| Test Suite | Tests | Endpoints & Scenarios Verified | Expected Outcome |
+| :--- | :---: | :--- | :--- |
+| `BackendApplicationTests` | 1 | Spring Boot 4.2.1 context initialization and PostgreSQL HikariCP connection pooling | Context loads with 0 errors |
+| `UserControllerTest` | 2 | `POST /api/users/register` (valid user with `BCrypt` hashing) & `POST /api/users/login` (wrong password) | `201 Created` on register; `401 Unauthorized` on invalid login |
+| `ExpenseControllerTest` | 3 | `POST /api/expenses` (valid & negative amounts), `GET /api/expenses/user/{userId}`, `DELETE /api/expenses/{expenseId}` | `201 Created` on valid expense; `400 Bad Request` on amount <= 0; `200 OK` on list fetch; `404 Not Found` on missing ID |
 
 ### 4.2 End-to-End Functional & AI Verification
 
-
-Test Case ID	Feature / Endpoint	Test Scenario	Expected Result	Status
-TC-01
-	Authentication (POST /api/users/*)	Register a new account and log in with valid credentials	Password hashed with BCrypt, starter categories seeded, sessionStorage session active	Passed
-TC-02
-	Budget Categories (/api/categories)	Create a category with a monthly limit and exceed 100% spending	Progress bar updates in real time and triggers visual over-budget warning	Passed
-TC-03
-	AI Smart Fill (POST /api/ai/parse-expense)	Submit natural-language text ("Spent $18.50 at Chipotle yesterday")	Returns structured JSON (description, amount, categoryName, expenseDate) and pre-fills form	Passed
-TC-04
-	AI Budget Coach (POST /api/ai/budget-coach)	Request monthly spending analysis with active categories and expenses	Returns status (on_track, warning, or over_budget), headline summary, and 3 saving tips	Passed
-TC-05
-	Gemini 3-Model Failover	Simulate 503 / 429 rate-limit spike on primary Gemini model	callGeminiWithFallback() automatically retries across backup models without UI failure	Passed
-TC-06
-	Analytics & CSV Export	Filter dashboard by month/year and click Export CSV	Recharts donut/bar charts update accurately and valid .csv file downloads	Passed
-
+| Test Case ID | Feature / Endpoint | Test Scenario | Expected Result | Status |
+| :--- | :--- | :--- | :--- | :---: |
+| **TC-01** | Authentication (`POST /api/users/*`) | Register a new account and log in with valid credentials | Password hashed with `BCrypt`, starter categories seeded, `sessionStorage` session active | Passed |
+| **TC-02** | Budget Categories (`/api/categories`) | Create a category with a monthly limit and exceed 100% spending | Progress bar updates in real time and triggers visual over-budget warning | Passed |
+| **TC-03** | AI Smart Fill (`POST /api/ai/parse-expense`) | Submit natural-language text (*"Spent \$18.50 at Chipotle yesterday"*) | Returns structured JSON (`description`, `amount`, `categoryName`, `expenseDate`) and pre-fills form | Passed |
+| **TC-04** | AI Budget Coach (`POST /api/ai/budget-coach`) | Request monthly spending analysis with active categories and expenses | Returns status (`on_track`, `warning`, or `over_budget`), headline summary, and 3 saving tips | Passed |
+| **TC-05** | Gemini 3-Model Failover | Simulate `503` / `429` rate-limit spike on primary Gemini model | `callGeminiWithFallback()` automatically retries across backup models without UI failure | Passed |
+| **TC-06** | Analytics & CSV Export | Filter dashboard by month/year and click **Export CSV** | Recharts donut/bar charts update accurately and valid `.csv` file downloads | Passed |
 
 
 ### Phase 5: Deployment & Documentation
