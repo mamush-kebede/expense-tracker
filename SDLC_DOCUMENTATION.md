@@ -90,12 +90,8 @@ This project was executed following an **Iterative Incremental SDLC Model**, all
 - **Frontend Layer:** Built modular React components (`Auth.jsx`, `SpendingCharts.jsx`, `BudgetCards.jsx`, `ExpenseTable.jsx`) with a public SaaS landing page, modal authentication (`sessionStorage`), AI Smart Fill auto-fill, AI Monthly Budget Coach card, CSV export, and a Modern Slate Navy & Sapphire stylesheet (`index.css` and `App.css`).
 
 
+
 ### Phase 4: Testing & Verification
-
-To ensure production reliability across authentication, financial calculations, and AI endpoints, the application is verified through both an automated JUnit 5 + MockMvc integration test suite and manual end-to-end functional testing.
-
-
-Phase 4: Testing & Verification
 
 To ensure production reliability across authentication, financial calculations, and AI endpoints, the application is verified through both an automated JUnit 5 + MockMvc integration test suite and manual end-to-end functional testing.
 
@@ -110,7 +106,6 @@ UserControllerTest
 	2	POST /api/users/register (valid user with BCrypt hashing) & POST /api/users/login (wrong password)	201 Created on register; 401 Unauthorized on invalid login
 ExpenseControllerTest
 	3	POST /api/expenses (valid & negative amounts), GET /api/expenses/user/{userId}, DELETE /api/expenses/{expenseId}	201 Created on valid expense; 400 Bad Request on amount <= 0; 200 OK on list fetch; 404 Not Found on missing ID
-
 
 
 ### 4.2 End-to-End Functional & AI Verification
@@ -129,6 +124,7 @@ TC-05
 	Gemini 3-Model Failover	Simulate 503 / 429 rate-limit spike on primary Gemini model	callGeminiWithFallback() automatically retries across backup models without UI failure	Passed
 TC-06
 	Analytics & CSV Export	Filter dashboard by month/year and click Export CSV	Recharts donut/bar charts update accurately and valid .csv file downloads	Passed
+
 
 
 ### Phase 5: Deployment & Documentation
